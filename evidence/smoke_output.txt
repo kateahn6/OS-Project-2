@@ -1,0 +1,3 @@
+Worker 0 running
+Worker 1 running
+Main: both workers finished
