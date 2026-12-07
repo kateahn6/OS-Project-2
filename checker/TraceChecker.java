@@ -83,6 +83,9 @@ public class TraceChecker {
             fail("header" , "unexpected header: " + lines.get(0));
         }
 
+        // Replayed copy of the queue, rebuilt from the events alone.
+        ArrayDeque<String> model = new ArrayDeque<>();
+
         // Line 0 is the header, so line i is event number i.
         for (int i = 1; i < lines.size(); i++) {
             String[] f = lines.get(i).split(",", -1);
@@ -110,9 +113,39 @@ public class TraceChecker {
             if (occupancy < 0 || occupancy > cap) {
                 fail(String.valueOf(i), "occupancy out of range 0-" + cap + ": " + occupancy);
             }
+
+            String actor = f[1];
+            String event = f[2];
+            String jobId = f[3];
+            String result = f[5];
+
+            if (event.equals("ENQ") || event.equals("STOP_ENQ")) {
+                model.addLast(jobId);
+                if (model.size() > cap) {
+                    fail(String.valueOf(i), event + " of " + jobId + " into a full queue");
+                }
+            } else if (event.equals("DEQ") || event.equals("STOP_GET")) {
+                if (model.isEmpty()) {
+                    fail(String.valueOf(i), event + " of " + jobId + " from an empty queue");
+                }
+                if (!model.peekFirst().equals(jobId)) {
+                    fail(String.valueOf(i), "not FIFO: removed " + jobId + " but head is " + model.peekFirst());
+                }
+                model.removeFirst();
+            } else if (event.equals("DONE")) {
+                // DONE does not change the queue.
+            } else {
+                fail(String.valueOf(i), "unknown event: " + event);
+            }
+
+            if (occupancy != model.size()) {
+                fail(String.valueOf(i), "expected occupancy " + model.size() + ", found " + occupancy);
+            }
         }
 
-        System.out.println(lines.size());
+        if (!model.isEmpty()) {
+            fail("EOF", model.size() + " records left in queue");
+        }
 
         System.out.println("PASS");
     }
