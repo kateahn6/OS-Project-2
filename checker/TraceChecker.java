@@ -72,6 +72,48 @@ public class TraceChecker {
         int cap = cfg.get("capacity");
         int delay = cfg.get("delay_ms");
 
+        List<String> lines = new ArrayList<>();
+        lines = Files.readAllLines(Path.of(eventsPath));
+
+        if(lines.isEmpty()){
+            fail("EOF" , "Empty File");
+        }
+
+        if (!lines.get(0).equals("seq,actor,event,job_id,occupancy,result")) {
+            fail("header" , "unexpected header: " + lines.get(0));
+        }
+
+        // Line 0 is the header, so line i is event number i.
+        for (int i = 1; i < lines.size(); i++) {
+            String[] f = lines.get(i).split(",", -1);
+
+            if(f.length != 6){
+                fail(String.valueOf(i), "expected 6 fields, found " + f.length);
+            }
+
+            int seq = 0;
+            try{
+                seq = Integer.parseInt(f[0]);
+            } catch(NumberFormatException e){
+                fail(String.valueOf(i), "seq is not an integer: " + f[0]);
+            }
+
+            if (seq != i) fail(String.valueOf(i), "expected seq " + i + ", found " + seq);
+
+            int occupancy = 0;
+            try{
+                occupancy = Integer.parseInt(f[4]);
+            } catch(NumberFormatException e){
+                fail(String.valueOf(i), "occupancy is not an integer: " + f[4]);
+            }
+
+            if (occupancy < 0 || occupancy > cap) {
+                fail(String.valueOf(i), "occupancy out of range 0-" + cap + ": " + occupancy);
+            }
+        }
+
+        System.out.println(lines.size());
+
         System.out.println("PASS");
     }
 }
