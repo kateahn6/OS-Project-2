@@ -1,0 +1,56 @@
+AI_USE.txt - Project 2, Concurrent Job Processing
+
+TOOLS
+1. Claude (Anthropic) via claude.ai - Sunday Dec 6, 2026
+2. Claude Code (Anthropic), desktop app - Monday Dec 7, 2026
+
+SESSION 1: claude.ai, Dec 6
+Files affected: RaceForced.java, RaceRepaired.java, QueueMain.java, JobQueue.java
+Used for:
+- concept explanation for JobQueue
+- debugging output errors
+- inline comments explaining bug-fix changes
+- git usage and commit message wording
+
+SESSION 2: Claude Code, Dec 7
+Files affected: checker/TraceChecker.java, config/*.txt, traces/, evidence/,
+                Git history
+
+Main prompts (my words) and what the response was:
+- "What is left on my project to complete?" (with the spec pasted)
+    -> a list of spec requirements not yet met; repeated several times as a
+       progress check, with time estimates.
+- "walk me through the replay logic on my public trace"
+    -> concept explanation: a table replaying my 22-event trace against a
+       model FIFO queue, and which rule catches each corruption.
+- "explain how to start the checker step by step" / "explain step 3 in more
+  detail" / "help me approach the implementation"
+    -> a staged plan for the checker (arguments, config, CSV shape, queue
+       replay, actor/job/consumer rules, STOP rules, end-of-file totals),
+       given as prose descriptions and plain-language outlines of each check.
+- Pasted compiler errors, program output and my source for debugging
+    -> explanations of the cause and what to change.
+- "command to create files", test-matrix and corrupted-trace requests
+    -> shell commands (printf, sed, awk, for-loops) that create config and
+       broken test files, run QueueMain and the checker, and save output.
+
+Code lines supplied verbatim by the assistant (in TraceChecker.java):
+- reading the events file into `lines` and a temporary debug print
+- `String[] f = lines.get(i).split(",", -1);`
+- `String actor = f[1];` (I wrote the other three the same way)
+- the first role check, `if (!kind.equals("P")) fail(...)`
+- array declarations such as `boolean[] enqueued = new boolean[jobs + 1];`
+  and `int[] holding = new int[C];`
+- the final `PASS jobs=... events=...` print statement
+- suggested wording for several FAIL messages
+The checker's config validation is copied from my own QueueMain.java.
+
+Bugs found with the assistant's help (all in TraceChecker.java):
+- `throw Exception` instead of `throws Exception`
+- a self-assignment of configPath and one-argument calls to fail()
+- header compared against the literal text "..." (a placeholder from the
+  assistant's explanation that I copied), which failed every valid trace
+- malformed declarations, code placed outside the row loop, ArrayDeque typos
+- running a stale class file after a failed compile
+
+Everything else was completed by and tested myslef.
