@@ -1,0 +1,48 @@
+NOTE: duplicate_enq (deliberate negative test)
+
+Source trace
+  traces/cv/public/events.csv, the passing CV-mode run of the public
+  config (seed=7 jobs=6 producers=2 consumers=2 capacity=2 delay_ms=0).
+  An untouched copy is kept here as original_events.csv, and the config
+  is copied here as config.txt.
+
+What was changed
+  One row was inserted right after seq 1, repeating the first enqueue:
+
+    original seq 1:  1,P1,ENQ,2,1,-
+    inserted row:    2,P1,ENQ,2,1,-
+
+  The inserted row is the same as seq 1 except for its seq number
+  (actor P1, event ENQ, job 2, occupancy 1, result -).
+
+  So that the file still has consecutive seq numbers, every row after
+  the insertion was renumbered up by one: old seq 2..22 became 3..23.
+  Nothing else in those rows was altered. The file went from 22 events
+  to 23.
+
+  Without the renumbering the checker would have stopped on the seq gap
+  check and never reached the rule this test is aimed at.
+
+Rule it was meant to break
+  Each job is enqueued exactly once. Job 2 now has two ENQ events.
+
+What the checker reported
+  Command:
+    java TraceChecker traces/corrupted/duplicate_enq/config.txt \
+                      traces/corrupted/duplicate_enq/events.csv
+
+  Output:
+    FAIL 2 duplicate ENQ for job 2
+
+  Exit status: 1
+
+  The failure is reported at seq 2, the inserted row, which is the
+  first place the second ENQ for job 2 shows up. The output is saved in
+  checker.txt. For comparison, the unmodified source trace gives
+  PASS jobs=6 enq=6 deq=6 done=6 result_sum=3852 events=22 with exit 0.
+
+This is a deliberate negative test
+  events.csv in this folder was edited by hand and was not produced by
+  the program. It is supposed to fail. It is here to show that the
+  checker catches a duplicated enqueue, and it is not evidence of a bug
+  in the queue.

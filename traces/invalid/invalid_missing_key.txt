@@ -1,0 +1,2 @@
+Config error: missing key: delay_ms
+exit=1

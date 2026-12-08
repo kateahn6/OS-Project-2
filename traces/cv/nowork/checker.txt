@@ -1,0 +1,2 @@
+PASS jobs=0 enq=0 deq=0 done=0 result_sum=0 events=8
+exit=0

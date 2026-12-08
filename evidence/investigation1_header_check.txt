@@ -1,25 +1,44 @@
-The checker rejected a valid trace.
+INVESTIGATION 1: header check rejected every trace
+Date: Dec 7, 2026
+Type: actual defect (not an intentional mutation)
+File: checker/TraceChecker.java
 
-Input: traces/cv/public/config.txt and traces/cv/public/events.csv.
-Output: FAIL header unexpected header: seq,actor,event,job_id,occupancy,result with exit=1.
+1. SYMPTOM
+Command:
+  javac -d out/checker checker/TraceChecker.java && java -cp out/checker
+  TraceChecker traces/cv/public/config.txt traces/cv/public/events.csv
+Output:
+  FAIL header unexpected header: seq,actor,event,job_id,occupancy,result
+  exit=1
+>> one sentence: this trace is valid, so it should have passed.
 
-The clue: the header printed as "unexpected" was exactly the correct one. And the deliberately broken file
-scratch/bad_header.csv had also "failed", which had looked like success.
+2. BEFORE
+  if (!lines.get(0).equals("...")) {
+      fail("header" , "unexpected header: " + lines.get(0));
+  }
 
-The comparison line as it was then:
-if (!lines.get(0).equals("...")) {
-}
+3. HYPOTHESIS
+>> what you noticed about the header printed in the error message, and
+>> what that told you about where the bug had to be.
 
-Since the header in the file was right, the text being compared against must be wrong.
+4. CAUSE AND CHANGE
+>> why "..." was in the code (a placeholder from an explanation, typed
+>> as-is) and why it could never match.
+After:
+  if (!lines.get(0).equals("seq,actor,event,job_id,occupancy,result")) {
 
-Cause: the string was the literal three dots, so no header could ever match. Say where it came from: it was a
-placeholder in an explanation you were following, typed in as-is. The spec says to describe defects accurately,
-so don't leave that out.
+5. RERUN
+Valid trace, same command:
+  23
+  PASS
+  exit=0
+  (23 was a temporary debug print of the line count, removed later.)
+Broken header, scratch/bad_header.csv:
+  FAIL header unexpected header: sequence,actor,event,job_id,occupancy,result
+  exit=1
 
-Change: the string replaced with the exact header text.
+6. WHAT I LEARNED
+>> your own sentence about testing valid input as well as invalid input.
 
-Rerun: the valid trace printed 23, PASS, exit=0 (the 23 was a temporary debug line), and scratch/bad_header.csv
-still printed FAIL header unexpected header: sequence,actor,... with exit=1.
-
-What you learned: test good input as well as bad; a check that rejects everything looks like a
-working check if you only feed it bad files.
+Note: this happened before the change was committed, so Git has no copy of
+the old line. The outputs above are from my terminal session.

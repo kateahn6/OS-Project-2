@@ -1,0 +1,68 @@
+1. w1 read: 0
+2. w0 read: 0
+3. w0 computed: 1
+4. w0 wrote: 1
+5. w1 computed: 1
+6. w1 wrote: 1
+Final counter: 1
+
+line 20:  temp = counter.get()     <- read
+line 23:  gate.await()             <- wait
+line 26:  temp = temp + 1          <- add
+line 29:  counter.set(temp)        <- write
+
+
+1. Why the forced result is guaranteed
+Each worker reads before waiting at the barrier, which needs 2 workers
+waiting before letting anything continue. The workers only write after the
+barrier, and so by the time either worker is able to write, they both have
+already read. Both workers read 0, and so they both compute 1 and write 1.
+The final counter is 1.
+
+2. Why atomic loads and stores did not make the full increment atomic
+counter.get() and counter.set() are each their own steps and atomic alone,
+but other threads are able to run between them. This means that the full
+increment is not atomic. When looking at lines 20, 26, and 29 there are
+three steps: read, add, and write, which are taken by the code to add one to
+the counter. After w0 reads 0 into its own temp variable, w1 reads the
+counter as well; this does not change the value of temp when w1 does
+anything, because it is a local variable. At step 5 w1 works from an old
+value that it had read previously, but the counter's actual value is 1. The
+old value from w1 is 0.
+
+3. Why a barrier inside the locked increment could deadlock, and the gates
+and locks in my source
+lock.lock()
+  temp = counter.get()
+  gate.await()
+  temp = temp + 1
+  counter.set(temp)
+lock.unlock()
+
+Gate: RaceForced.java line 7 (CyclicBarrier), used on lines 23 and 44.
+Mutex: RaceRepaired.java line 6 (ReentrantLock), held on lines 16-30 and
+36-50.
+Logging lock: the synchronized log method in both files, which only keeps
+the printed steps in order.
+
+The room is referred to as the code lying between lock() and unlock(),
+whereas the key is referred to as the lock.
+
+w0 is currently inside the room and holding the key while waiting for w1 to
+arrive at the barrier, while w1 is outside the door and waiting for the key
+being held by w0. While w0 is inside, w1 is unable to do anything, since
+reading, writing, and adding are only able to be completed by w0, inside
+the room. While w1 is stuck outside of the room, it is waiting for the key
+and cannot do anything until w0 has called unlock(). w1 reads 1 in the
+repaired program, but not in the deadlock version which is shown above. This
+is different from the forced version, because the forced version reads 0.
+When w0 goes in first, takes the lock, and reaches gate.await(), needing a
+second worker to arrive at the barrier, w0 continues to hold onto the lock
+because lock() has been called but it has not yet reached unlock(). While it
+waits at the barrier it doesn't give the key back, and w0 remains inside
+the room and holds onto the key. The first thing w1 does is lock.lock(), but
+because w0 is holding onto the key, it must wait. w1 is never able to reach
+the barrier because the barrier is inside the room, which w1 isn't able to
+enter, but w0 cannot leave either, since the barrier needs two workers
+inside. Although there are two workers, one is inside and the other is out,
+meaning that w0 is waiting at the barrier forever.

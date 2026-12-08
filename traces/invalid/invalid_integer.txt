@@ -1,0 +1,2 @@
+Config error: not an integer: jobs=six
+exit=1

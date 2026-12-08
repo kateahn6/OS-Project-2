@@ -1,0 +1,2 @@
+FAIL 5 expected result 757 for job 2, found 758
+exit=1

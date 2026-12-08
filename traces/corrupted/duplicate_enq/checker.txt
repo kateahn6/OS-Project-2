@@ -1,0 +1,2 @@
+FAIL 2 duplicate ENQ for job 2
+exit=1

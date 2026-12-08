@@ -1,0 +1,2 @@
+PASS jobs=6 enq=6 deq=6 done=6 result_sum=3852 events=22
+exit=0

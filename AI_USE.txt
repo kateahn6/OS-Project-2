@@ -53,4 +53,7 @@ Bugs found with the assistant's help (all in TraceChecker.java):
 - malformed declarations, code placed outside the row loop, ArrayDeque typos
 - running a stale class file after a failed compile
 
-Everything else was completed by and tested myslef.
+Additionally, used for grammar correction and consistency in explanations for any conceptual errors in writing and
+formatting within .txt file to make text neater and creating the ReadME file.
+
+Everything else was completed by and tested myself.

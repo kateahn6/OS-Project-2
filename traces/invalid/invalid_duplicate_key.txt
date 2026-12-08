@@ -1,0 +1,2 @@
+Config error: duplicate key: jobs
+exit=1

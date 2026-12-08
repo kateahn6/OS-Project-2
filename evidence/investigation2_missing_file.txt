@@ -1,13 +1,53 @@
-Running the checker with a config path that doesn't exist printed a Java stack trace, java.nio.file.NoSuchFileException: config/nope.txt, with no FAIL line.
+INVESTIGATION 2: checker crashed on an unreadable file
+Date: Dec 7, 2026
+Type: actual defect (not an intentional mutation)
+File: checker/TraceChecker.java
 
-investigation_missing_file_before.txt.
+1. SYMPTOM
+Command:
+  java -cp out/checker TraceChecker config/nope.txt
+  traces/cv/public/events.csv
+Output (full text in investigation_missing_file_before.txt):
+  Exception in thread "main" java.nio.file.NoSuchFileException: config/nope.txt
+      at java.base/sun.nio.fs.UnixException.translateToIOException(...)
+      ...
+      at TraceChecker.main(TraceChecker.java:35)
+  exit=1
+>> one sentence: why a stack trace is the wrong behaviour for a checker.
 
-The spec says an invalid input should produce FAIL with a reason; a grader who mistypes a path would see a crash.
+2. BEFORE
+  for (String raw : Files.readAllLines(Path.of(configPath))) {
+  ...
+  lines = Files.readAllLines(Path.of(eventsPath));
 
-The two unguarded Files.readAllLines lines.
+3. HYPOTHESIS
+>> what readAllLines does when the file is missing, and why nothing in
+>> main stopped the exception.
 
-readAllLines throws when the file is missing, and because main declares throws Exception, nothing catches it.
+4. CHANGE
+  List<String> configLines = new ArrayList<>();
+  try {
+      configLines = Files.readAllLines(Path.of(configPath));
+  } catch (java.io.IOException e) {
+      fail("config", "cannot read config file: " + configPath);
+  }
+  ...
+  try {
+      lines = Files.readAllLines(Path.of(eventsPath));
+  } catch (java.io.IOException e) {
+      fail("events", "cannot read events file: " + eventsPath);
+  }
 
-Both reads wrapped in try/catch now calls the fail.
+5. RERUN
+Same command (full text in investigation_missing_file_after.txt):
+  FAIL config cannot read config file: config/nope.txt
+  exit=1
+Valid trace still passes:
+  PASS jobs=6 enq=6 deq=6 done=6 result_sum=3852 events=22
+  exit=0
 
-investigation_missing_file_after.txt, plus the valid trace still passing.
+6. WHAT I LEARNED
+>> your own sentence.
+
+Note: QueueMain has the same weakness and is listed under known
+limitations in the README.

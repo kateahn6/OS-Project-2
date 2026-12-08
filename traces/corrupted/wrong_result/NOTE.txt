@@ -1,0 +1,43 @@
+NOTE: wrong_result (deliberate negative test)
+
+Source trace
+  traces/cv/public/events.csv, the passing CV-mode run of the public
+  config (seed=7 jobs=6 producers=2 consumers=2 capacity=2 delay_ms=0).
+  An untouched copy is kept here as original_events.csv, and the config
+  is copied here as config.txt.
+
+What was changed
+  One field in one row. The result of the DONE event for job 2, at
+  seq 5, was changed from 757 to 758:
+
+    original:  5,C0,DONE,2,2,757
+    changed:   5,C0,DONE,2,2,758
+
+  No rows were added or removed, so seq numbers did not need to be
+  renumbered. The file still has 22 events and every other row is
+  identical to the original.
+
+Rule it was meant to break
+  The result in a DONE event has to equal the value the checker
+  recomputes for that job from the config. For job 2 with seed 7 that
+  value is 757, so 758 is wrong.
+
+What the checker reported
+  Command:
+    java TraceChecker traces/corrupted/wrong_result/config.txt \
+                      traces/corrupted/wrong_result/events.csv
+
+  Output:
+    FAIL 5 expected result 757 for job 2, found 758
+
+  Exit status: 1
+
+  The failure is reported at seq 5, the edited row. The output is saved
+  in checker.txt. For comparison, the unmodified source trace gives
+  PASS jobs=6 enq=6 deq=6 done=6 result_sum=3852 events=22 with exit 0.
+
+This is a deliberate negative test
+  events.csv in this folder was edited by hand and was not produced by
+  the program. It is supposed to fail. It is here to show that the
+  checker verifies result values and does not just count events, and it
+  is not evidence of a bug in the queue.
