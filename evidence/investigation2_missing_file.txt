@@ -1,0 +1,13 @@
+Running the checker with a config path that doesn't exist printed a Java stack trace, java.nio.file.NoSuchFileException: config/nope.txt, with no FAIL line.
+
+investigation_missing_file_before.txt.
+
+The spec says an invalid input should produce FAIL with a reason; a grader who mistypes a path would see a crash.
+
+The two unguarded Files.readAllLines lines.
+
+readAllLines throws when the file is missing, and because main declares throws Exception, nothing catches it.
+
+Both reads wrapped in try/catch now calls the fail.
+
+investigation_missing_file_after.txt, plus the valid trace still passing.

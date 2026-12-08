@@ -1,0 +1,25 @@
+The checker rejected a valid trace.
+
+Input: traces/cv/public/config.txt and traces/cv/public/events.csv.
+Output: FAIL header unexpected header: seq,actor,event,job_id,occupancy,result with exit=1.
+
+The clue: the header printed as "unexpected" was exactly the correct one. And the deliberately broken file
+scratch/bad_header.csv had also "failed", which had looked like success.
+
+The comparison line as it was then:
+if (!lines.get(0).equals("...")) {
+}
+
+Since the header in the file was right, the text being compared against must be wrong.
+
+Cause: the string was the literal three dots, so no header could ever match. Say where it came from: it was a
+placeholder in an explanation you were following, typed in as-is. The spec says to describe defects accurately,
+so don't leave that out.
+
+Change: the string replaced with the exact header text.
+
+Rerun: the valid trace printed 23, PASS, exit=0 (the 23 was a temporary debug line), and scratch/bad_header.csv
+still printed FAIL header unexpected header: sequence,actor,... with exit=1.
+
+What you learned: test good input as well as bad; a check that rejects everything looks like a
+working check if you only feed it bad files.
