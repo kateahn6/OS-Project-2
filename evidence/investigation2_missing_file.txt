@@ -11,9 +11,11 @@ Output (full text in investigation_missing_file_before.txt):
   Exception in thread "main" java.nio.file.NoSuchFileException: config/nope.txt
       at java.base/sun.nio.fs.UnixException.translateToIOException(...)
       ...
-      at TraceChecker.main(TraceChecker.java:35)
+      at TraceChecker.main(TraceChecker.java:72)
   exit=1
->> one sentence: why a stack trace is the wrong behaviour for a checker.
+The checker's contract is one PASS or FAIL line. A stack trace has no
+FAIL line and no reason, so a mistyped path looks like a checker crash
+and not like a rejected input.
 
 2. BEFORE
   for (String raw : Files.readAllLines(Path.of(configPath))) {
@@ -21,8 +23,11 @@ Output (full text in investigation_missing_file_before.txt):
   lines = Files.readAllLines(Path.of(eventsPath));
 
 3. HYPOTHESIS
->> what readAllLines does when the file is missing, and why nothing in
->> main stopped the exception.
+Files.readAllLines throws NoSuchFileException (an IOException) when the
+path does not exist. The last frame of the stack trace is TraceChecker.main
+on the line that reads the config, and main declares "throws Exception"
+with no try/catch around either read, so the exception went straight to
+the JVM. The events read a few lines later had the same problem.
 
 4. CHANGE
   List<String> configLines = new ArrayList<>();
@@ -47,7 +52,8 @@ Valid trace still passes:
   exit=0
 
 6. WHAT I LEARNED
->> your own sentence.
-
-Note: QueueMain has the same weakness and is listed under known
-limitations in the README.
+"throws Exception" on main hides every input error I have not thought
+about. Each place the checker touches a file needs its own failure path
+that ends in a FAIL line. I also learned to rerun the "after" command
+myself: an earlier commit said this was fixed when the code had not
+changed, and only the rerun showed it.

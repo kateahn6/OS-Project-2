@@ -10,7 +10,8 @@ Command:
 Output:
   FAIL header unexpected header: seq,actor,event,job_id,occupancy,result
   exit=1
->> one sentence: this trace is valid, so it should have passed.
+This trace came straight from QueueMain and is valid, so the checker
+should have printed PASS. Every other trace failed the same way.
 
 2. BEFORE
   if (!lines.get(0).equals("...")) {
@@ -18,12 +19,16 @@ Output:
   }
 
 3. HYPOTHESIS
->> what you noticed about the header printed in the error message, and
->> what that told you about where the bug had to be.
+The header printed in the FAIL message was exactly the header the spec
+asks for, character for character. So the file was right and the string
+the checker compared it against had to be wrong. That pointed at the one
+equals() call in the header check, not at the code that reads the file.
 
 4. CAUSE AND CHANGE
->> why "..." was in the code (a placeholder from an explanation, typed
->> as-is) and why it could never match.
+The expected string in the code was the literal three characters "...".
+It was a placeholder from an explanation of the check that I typed in
+as-is and never replaced with the real header. No header line is ever
+equal to "...", so the check failed on every file, valid or not.
 After:
   if (!lines.get(0).equals("seq,actor,event,job_id,occupancy,result")) {
 
@@ -38,7 +43,6 @@ Broken header, scratch/bad_header.csv:
   exit=1
 
 6. WHAT I LEARNED
->> your own sentence about testing valid input as well as invalid input.
-
-Note: this happened before the change was committed, so Git has no copy of
-the old line. The outputs above are from my terminal session.
+A check that rejects everything looks like it works if I only feed it
+bad input. I now run the known-valid public trace after every checker
+change, before trying any broken file.
