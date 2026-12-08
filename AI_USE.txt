@@ -14,7 +14,7 @@ Used for:
 
 SESSION 2: Claude Code, Dec 7
 Files affected: checker/TraceChecker.java, config/*.txt, traces/, evidence/,
-                Git history
+                README, Git history
 
 Main prompts (my words) and what the response was:
 - "What is left on my project to complete?" (with the spec pasted)
@@ -52,8 +52,13 @@ Bugs found with the assistant's help (all in TraceChecker.java):
   assistant's explanation that I copied), which failed every valid trace
 - malformed declarations, code placed outside the row loop, ArrayDeque typos
 - running a stale class file after a failed compile
+- the missing-file fix was described in a commit message (33b7857) but was
+  never in the code; the assistant found this when I pasted the stack trace
 
+Grammarly AI Grammar/Spell Checker:
 Additionally, used for grammar correction and consistency in explanations for any conceptual errors in writing and
-formatting within .txt file to make text neater and creating the ReadME file.
+formatting within .txt file to make text neater and creating the README file.
+
+Assisted with rewording answers in .txt files to help with accuracy and grammar
 
 Everything else was completed by and tested myself.
