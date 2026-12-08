@@ -69,7 +69,14 @@ public class TraceChecker {
         Map<String, Integer> cfg = new HashMap<>();
         List<String> keys = List.of("seed", "jobs", "producers", "consumers", "capacity", "delay_ms");
 
-        for (String raw : Files.readAllLines(Path.of(configPath))) {
+        List<String> configLines = new ArrayList<>();
+        try {
+            configLines = Files.readAllLines(Path.of(configPath));
+        } catch (java.io.IOException e) {
+            fail("config", "cannot read config file: " + configPath);
+        }
+
+        for (String raw : configLines) {
             String line = raw.trim();
             if (line.isEmpty() || line.startsWith("#")) continue;
 
@@ -110,7 +117,11 @@ public class TraceChecker {
         int delay = cfg.get("delay_ms");
 
         List<String> lines = new ArrayList<>();
-        lines = Files.readAllLines(Path.of(eventsPath));
+        try {
+            lines = Files.readAllLines(Path.of(eventsPath));
+        } catch (java.io.IOException e) {
+            fail("events", "cannot read events file: " + eventsPath);
+        }
 
         if(lines.isEmpty()){
             fail("EOF" , "Empty File");
