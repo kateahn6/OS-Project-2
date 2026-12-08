@@ -1,0 +1,19 @@
+10d7251  2026-12-07 21:12  Kate  Update AI use disclosure for the report, design, hand trace and investigations
+98513e6  2026-12-07 21:12  Kate  Complete both investigation write-ups: symptom, hypothesis, cause and what I learned
+c3f8b3b  2026-12-07 21:12  Kate  Add one-page design and six-event hand trace of the public cv trace
+35f7095  2026-12-07 19:54  Kate  Checker: handle unreadable config or events file (change was missing from earlier commit 33b7857)
+158eee6  2026-12-07 19:53  Kate  Test matrix runs, negative tests, race explanation and AI use update
+4153b3b  2026-12-07 19:53  Kate  Add README.txt with environment, build, run and test instructions
+e80cf46  2026-12-07 19:39  Kate  Two debugging investigation write-ups
+33b7857  2026-12-07 19:39  Kate  Checker: clean FAIL message when the config or events file cannot be read
+188b61e  2026-12-07 17:49  Kate  Add AI use disclosure
+82d578e  2026-12-07 17:40  Kate  checker missing-file crash, before and after fix
+88c080c  2026-12-07 17:39  Kate  actor, job, consumer and STOP rules, EOF checks, totals and clean missing-file error
+cdd0c49  2026-12-07 17:19  Kate  Checker: replay FIFO queue, verify occupancy, capacity and empty queue at EOF
+b98f3df  2026-12-07 17:00  Kate  Personal workload config and runs in both modes
+b73031e  2026-12-07 16:59  Kate  Checker: read events.csv and validate header, field count, seq and occupancy
+f167e96  2026-12-07 16:29  Kate  config validation and four invalid config files
+703b3f6  2026-12-07 16:08  Kate  Implement bounded job queue with CV and semaphore modes
+5f07280  2026-12-07 16:07  Kate  first commit
+873d637  2026-12-06 16:19  Kate  Smoke test and race experiments
+6126fa3  2026-12-06 16:19  Kate  first commit
