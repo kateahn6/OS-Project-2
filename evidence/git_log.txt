@@ -1,3 +1,5 @@
+e8af037  2026-12-07 21:29  Kate  Add final report and disclose AI help on the report
+b0870ed  2026-12-07 21:12  Kate  Add Git history export as progress record
 10d7251  2026-12-07 21:12  Kate  Update AI use disclosure for the report, design, hand trace and investigations
 98513e6  2026-12-07 21:12  Kate  Complete both investigation write-ups: symptom, hypothesis, cause and what I learned
 c3f8b3b  2026-12-07 21:12  Kate  Add one-page design and six-event hand trace of the public cv trace
