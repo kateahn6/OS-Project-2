@@ -1,0 +1,55 @@
+DESIGN - Project 2, Concurrent Job Processing
+
+1. Language and environment
+Java, OpenJDK 25.0.1, on macOS 26.6.2 (Apple Silicon). Built and run from
+the terminal with javac and java, no IDE or build tool.
+
+2. Seed
+7.
+
+3. Thread roles
+Producer p enqueues jobs p+1, p+1+P, p+1+2P, ... up to jobs, so every job
+belongs to exactly one producer (QueueMain 101-103). A consumer loops:
+get an id, sleep for the job's work units if delay_ms > 0, compute the
+result, record DONE (117-124). Main validates the config, starts the
+consumers then the producers, runs shutdown, writes events.csv and prints
+the summary (133-159).
+
+4. Queue representation
+JobQueue holds an ArrayDeque<String> of ids, job numbers and STOP markers
+alike, plus a fixed capacity (JobQueue 6-7). One ReentrantLock protects
+the deque, the event log, seq and all the counters (line 8). Every event
+is logged while that lock is held, so log order matches queue order.
+
+5. Put and get
+CV mode. put: lock, wait on notFull while the queue is full, addLast, log
+ENQ, signal notEmpty, unlock (60-79). get: lock, wait on notEmpty while
+the queue is empty, removeFirst, log DEQ, signal notFull, unlock (106-125).
+Semaphore mode. put: acquire empty (starts at capacity), lock, addLast,
+log, unlock, release full (42-58). get: acquire full (starts at 0), lock,
+removeFirst, log, unlock, release empty (89-104). The semaphore is always
+acquired before the lock, so no thread sleeps while holding the lock.
+
+6. Waiting predicates
+A producer waits while q.size() == capacity (line 62). A consumer waits
+while q.size() == 0 (line 108). Both are while loops, so the condition is
+rechecked after every wakeup. In semaphore mode the same two conditions
+are the permit counts of empty and full reaching zero.
+
+7. Invariants
+- 0 <= occupancy <= capacity: put only adds after the not-full check and
+  get only removes after the not-empty check, both under the lock (or
+  after taking a permit in semaphore mode).
+- Occupancy equals the number of records: occupancy is not a separate
+  counter. log() writes q.size() directly (line 32) under the lock.
+- FIFO: the only insert is addLast and the only remove is removeFirst.
+- Each real job processed exactly once: each id is put by one producer,
+  removeFirst hands it to one consumer, and that consumer records DONE
+  once before asking for the next id.
+
+8. Shutdown plan
+Main joins every producer, so all real jobs are already enqueued (136).
+It then puts STOP1..STOPC, one per consumer (138-140). STOPs sit behind
+the remaining jobs, so they are only reached after the work is done. A
+consumer that removes a STOP breaks out of its loop (119), so each takes
+exactly one. Main joins the consumers and the queue ends empty (142).

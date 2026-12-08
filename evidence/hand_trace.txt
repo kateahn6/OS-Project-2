@@ -1,0 +1,26 @@
+HAND TRACE - six events, public configuration
+
+Configuration:   seed=7 jobs=6 producers=2 consumers=2 capacity=2 delay_ms=0
+Initial queue:   [ ]
+Initial occupancy: 0
+
+P0 owns jobs 1, 3, 5 and P1 owns jobs 2, 4, 6. The left end of the queue
+is the head (next to leave); new records join on the right.
+
+ #  Actor  Event  Job ID  Queue after  Occupancy
+ 1  P1     ENQ    2       [2]          1
+ 2  P1     ENQ    4       [2, 4]       2
+ 3  C0     DEQ    2       [4]          1
+ 4  P0     ENQ    1       [4, 1]       2
+ 5  C0     DONE   2       [4, 1]       2
+ 6  C0     DEQ    4       [1]          1
+
+Notes
+- After event 2 the queue is full (occupancy = capacity = 2), so no
+  producer can enqueue until event 3 frees a slot.
+- Events 3 and 6 remove the head each time: 2 left before 4, and 4 left
+  before 1, which is the order they arrived (FIFO).
+- DONE (event 5) does not touch the queue. Job 2 was already removed at
+  event 3, so the queue and occupancy are unchanged.
+- Occupancy always equals the number of ids shown in "Queue after" and
+  stays between 0 and 2.
